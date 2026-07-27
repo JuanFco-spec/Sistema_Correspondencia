@@ -17,3 +17,6 @@ dist/
 
 # Markdown files
 *.md
+
+# Word documents
+*.docx
