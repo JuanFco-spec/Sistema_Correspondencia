@@ -1,0 +1,491 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Outfit:wght@300;400;600;700&display=swap');
+
+:root {
+  /* Fondo muy oscuro / negro translúcido */
+  --glass-bg: rgba(10, 10, 10, 0.65);
+  --glass-bg-strong: rgba(5, 5, 5, 0.85);
+  
+  /* Bordes sutiles y acentos (Mantenemos el toque de lujo) */
+  --glass-border: rgba(197, 160, 89, 0.25);
+  --glass-border-hover: rgba(197, 160, 89, 0.6);
+  --glass-shadow: 0 15px 40px rgba(0, 0, 0, 0.8);
+  --glass-blur: 16px;
+  
+  /* Textos */
+  --text-strong: #f8f8f8;
+  --text-soft: #c5a059; /* Dorado sutil para acentos/subtítulos */
+  --text-muted: rgba(248, 248, 248, 0.6);
+  
+  /* Colores de marca - Ahora Morado en lugar de Rojo */
+  --primary-color: #8c5aff; /* Morado lujoso y moderno */
+  --primary-hover: #a177ff;
+  --danger-color: #8b1c2b; /* Rojo para errores reales, pero el primario es morado */
+  --danger-hover: #a52133;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Montserrat", system-ui, -apple-system, sans-serif;
+  color: var(--text-strong);
+  background: #050505; /* Negro base profundo */
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+/* Efecto de fondo negro translúcido con brillo morado en los bordes */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 0% 50%, rgba(95, 45, 210, 0.15), transparent 40%),
+    radial-gradient(ellipse at 100% 50%, rgba(140, 90, 255, 0.12), transparent 45%),
+    radial-gradient(circle at 50% 0%, #100a1a 0%, #030303 80%);
+  animation: pulse-glow 15s infinite alternate ease-in-out;
+}
+
+@keyframes pulse-glow {
+  0% { opacity: 0.7; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.05); }
+}
+
+/* ---------- Tarjeta de vidrio ---------- */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: var(--glass-shadow);
+  padding: 24px 28px;
+  transition: transform 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+  animation: fade-in-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.glass-card:hover {
+  border-color: var(--glass-border-hover);
+  box-shadow: 0 20px 50px rgba(95, 45, 210, 0.15);
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Inputs ---------- */
+.glass-input,
+.glass-select {
+  background: rgba(0, 0, 0, 0.5) !important;
+  border: 1px solid rgba(197, 160, 89, 0.2) !important;
+  border-radius: 10px !important;
+  padding: 10px 14px;
+  width: 100%;
+  color: var(--text-strong) !important;
+  outline: none;
+  margin-bottom: 12px;
+  transition: all 0.3s ease;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.85rem;
+}
+
+.glass-input::placeholder { color: var(--text-muted); font-weight: 300; }
+
+/* Prevenir que el autocompletado del navegador rompa el diseño transparente */
+.glass-input:-webkit-autofill,
+.glass-input:-webkit-autofill:hover, 
+.glass-input:-webkit-autofill:focus, 
+.glass-input:-webkit-autofill:active {
+  transition: background-color 5000s ease-in-out 0s;
+  -webkit-text-fill-color: var(--text-strong) !important;
+}
+
+.glass-input:focus,
+.glass-select:focus {
+  background: rgba(15, 10, 20, 0.8) !important;
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 12px rgba(140, 90, 255, 0.2);
+}
+
+.glass-label {
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  margin-bottom: 6px;
+  display: block;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  transition: color 0.3s ease;
+}
+
+/* ---------- Botones ---------- */
+.glass-btn {
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 10px 22px;
+  font-weight: 500;
+  font-family: "Montserrat", sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.glass-btn:hover {
+  background: rgba(140, 90, 255, 0.08);
+  border-color: var(--primary-hover);
+  color: #fff;
+}
+
+.glass-btn-primary {
+  background: var(--primary-color);
+  color: #fff;
+  border: 1px solid var(--primary-color);
+}
+
+.glass-btn-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(140, 90, 255, 0.4);
+}
+
+.glass-btn-danger {
+  background: transparent;
+  color: var(--danger-color);
+  border: 1px solid var(--danger-color);
+}
+
+.glass-btn-danger:hover {
+  background: var(--danger-color);
+  color: #fff;
+}
+
+.glass-btn-sm { padding: 6px 14px; font-size: 0.65rem; }
+
+/* Navbar removed */
+
+/* ---------- Tablas ---------- */
+.glass-table-container {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 2px;
+}
+
+.glass-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  animation: fade-in-up 0.8s ease forwards;
+  animation-delay: 0.2s;
+  opacity: 0;
+}
+
+.glass-table th {
+  background: rgba(0, 0, 0, 0.7);
+  padding: 12px 16px;
+  text-align: left;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-soft);
+  font-weight: 600;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.glass-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(197, 160, 89, 0.1);
+  font-size: 0.8rem;
+  color: var(--text-strong);
+  transition: background 0.3s ease;
+}
+
+.glass-table tr:last-child td {
+  border-bottom: none;
+}
+
+.glass-table tr:hover td {
+  background: rgba(140, 90, 255, 0.08);
+}
+
+/* ---------- Badges de estado ---------- */
+.badge-estado {
+  padding: 3px 10px;
+  border-radius: 2px;
+  font-size: 0.65rem;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #fff;
+  border: 1px solid transparent;
+  display: inline-block;
+}
+
+.badge-registrada { background: transparent; color: var(--primary-color); border-color: var(--primary-color); }
+.badge-entregada { background: transparent; color: #6d9e70; border-color: #6d9e70; }
+.badge-confidencial_sin_abrir { background: transparent; color: #d4a373; border-color: #d4a373; }
+.badge-devuelta { background: transparent; color: var(--danger-color); border-color: var(--danger-color); }
+
+/* ---------- Utilidades ---------- */
+.titulo-seccion {
+  font-family: "Outfit", sans-serif;
+  font-weight: 600;
+  font-size: 1.7rem;
+  margin-bottom: 8px;
+  color: var(--text-strong);
+  animation: fade-in-up 0.8s ease forwards;
+}
+
+.subtitulo {
+  font-family: "Montserrat", sans-serif;
+  color: var(--text-soft);
+  margin-bottom: 24px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  animation: fade-in-up 0.8s ease forwards;
+  animation-delay: 0.1s;
+  opacity: 0;
+}
+
+.mensaje-error, .mensaje-ok {
+  padding: 16px 24px;
+  border-radius: 2px;
+  margin-bottom: 24px;
+  font-weight: 500;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-left: 4px solid transparent;
+  animation: fade-in-up 0.5s ease;
+}
+
+.mensaje-error {
+  background: rgba(139, 28, 43, 0.1);
+  color: #ff6b6b;
+  border-left-color: var(--danger-color);
+}
+
+.mensaje-ok {
+  background: rgba(76, 175, 80, 0.1);
+  color: #81c784;
+  border-left-color: #4caf50;
+}
+
+.centro-pantalla {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #050505; }
+::-webkit-scrollbar-thumb { background: rgba(140, 90, 255, 0.3); } /* Scrollbar morado */
+::-webkit-scrollbar-thumb:hover { background: rgba(140, 90, 255, 0.6); }
+
+/* ---------- Smart Sidebar (Navegación Vanguardista) ---------- */
+.glass-sidebar {
+  width: 70px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid rgba(140, 90, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 200;
+  transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  overflow: hidden;
+  box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+}
+
+.glass-sidebar:hover {
+  width: 260px;
+}
+
+.glass-sidebar-brand {
+  display: flex;
+  align-items: center;
+  padding: 24px 20px;
+  gap: 16px;
+  border-bottom: 1px solid rgba(140, 90, 255, 0.1);
+  min-width: 260px; /* Evita que el contenido salte */
+}
+
+.glass-sidebar-logo {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 0 8px rgba(140, 90, 255, 0.5));
+  flex-shrink: 0;
+}
+
+.glass-sidebar-text {
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+  transition-delay: 0s;
+}
+
+.glass-sidebar:hover .glass-sidebar-text {
+  opacity: 1;
+  transition-delay: 0.15s;
+}
+
+.brand-text {
+  font-family: "Outfit", sans-serif;
+  letter-spacing: 2px;
+  color: var(--primary-hover);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.glass-sidebar-nav {
+  flex: 1;
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.glass-sidebar-link {
+  display: flex;
+  align-items: center;
+  padding: 12px 24px;
+  gap: 20px;
+  text-decoration: none;
+  color: var(--text-muted);
+  font-family: "Montserrat", sans-serif;
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+  position: relative;
+  min-width: 260px;
+}
+
+.glass-sidebar-link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--primary-color);
+  transform: scaleY(0);
+  transition: transform 0.3s ease;
+}
+
+.glass-sidebar-link:hover {
+  color: #fff;
+  background: rgba(140, 90, 255, 0.05);
+}
+
+.glass-sidebar-link.active {
+  color: #fff;
+  background: rgba(140, 90, 255, 0.1);
+}
+
+.glass-sidebar-link.active::before {
+  transform: scaleY(1);
+}
+
+.sidebar-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+}
+
+.glass-sidebar-footer {
+  border-top: 1px solid rgba(140, 90, 255, 0.1);
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 260px;
+}
+
+.glass-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.user-name {
+  font-family: "Outfit", sans-serif;
+  color: var(--text-strong);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.user-role {
+  font-family: "Montserrat", sans-serif;
+  color: var(--text-soft);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.glass-sidebar-logout {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: transparent;
+  border: none;
+  padding: 8px 0;
+  color: var(--danger-color);
+  font-family: "Montserrat", sans-serif;
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.3s ease;
+  min-width: 260px;
+  text-align: left;
+}
+
+.glass-sidebar-logout:hover {
+  color: #ff6b6b;
+}
+
+/* Custom scrollbar for sidebar */
+.glass-sidebar-nav::-webkit-scrollbar { width: 4px; }
+.glass-sidebar-nav::-webkit-scrollbar-thumb { background: rgba(140, 90, 255, 0.1); }
+.glass-sidebar:hover .glass-sidebar-nav::-webkit-scrollbar-thumb { background: rgba(140, 90, 255, 0.3); }
