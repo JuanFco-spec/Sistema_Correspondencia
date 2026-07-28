@@ -42,8 +42,13 @@ export function guardarSesion(token, usuario) {
   localStorage.setItem("usuario", JSON.stringify(usuario));
 }
 export function obtenerUsuario() {
-  const u = localStorage.getItem("usuario");
-  return u ? JSON.parse(u) : null;
+  try {
+    const u = localStorage.getItem("usuario");
+    if (!u || u === "undefined") return null;
+    return JSON.parse(u);
+  } catch (e) {
+    return null;
+  }
 }
 export function cerrarSesion() {
   localStorage.removeItem("token");

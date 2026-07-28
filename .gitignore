@@ -20,3 +20,6 @@ dist/
 
 # Word documents
 *.docx
+
+# Documentacion
+documentacion/

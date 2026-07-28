@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { api } from "../services/api";
 import GlassCard from "../components/GlassCard";
-import { Search, Filter, Hash, Tag, Activity, Type, Eye, Download, Printer } from "lucide-react";
+import { Search, Filter, Hash, Tag, Activity, Type, Eye, Download, Printer, X, FileText, Calendar, User, MapPin } from "lucide-react";
 
 export default function Buscar() {
   const [filtros, setFiltros] = useState({ folio: "", tipo: "", estado: "", texto: "" });
   const [resultados, setResultados] = useState([]);
   const [error, setError] = useState("");
+  const [seleccionada, setSeleccionada] = useState(null);
 
   const cambiar = (e) => setFiltros({ ...filtros, [e.target.name]: e.target.value });
 
@@ -153,7 +154,12 @@ export default function Buscar() {
                   </td>
                   <td style={{ whiteSpace: "nowrap" }}>{fecha(c.fecha_hora)}</td>
                   <td style={{ textAlign: "center", paddingRight: 24 }}>
-                    <button className="glass-btn" style={{ padding: "6px 12px", minWidth: 0, gap: 0 }} title="Ver Detalles">
+                    <button 
+                      className="glass-btn" 
+                      style={{ padding: "6px 12px", minWidth: 0, gap: 0 }} 
+                      title="Ver Detalles"
+                      onClick={() => setSeleccionada(c)}
+                    >
                       <Eye size={16} />
                     </button>
                   </td>
@@ -171,6 +177,97 @@ export default function Buscar() {
           </table>
         </div>
       </GlassCard>
+
+      {/* MODAL DE DETALLES */}
+      {seleccionada && (
+        <div style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 1000,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "rgba(0, 0, 0, 0.7)",
+          backdropFilter: "blur(8px)",
+          padding: 20
+        }}>
+          <GlassCard style={{ width: "100%", maxWidth: 600, padding: 0, overflow: "hidden", position: "relative" }}>
+            <div style={{ padding: "20px 24px", borderBottom: "1px solid rgba(140, 90, 255, 0.2)", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(0,0,0,0.3)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <FileText size={24} color="var(--primary-color)" />
+                <h3 style={{ margin: 0, fontSize: "1.2rem", color: "var(--text-strong)" }}>Detalle de Correspondencia</h3>
+              </div>
+              <button 
+                className="glass-btn" 
+                style={{ padding: "8px", minWidth: 0 }} 
+                onClick={() => setSeleccionada(null)}
+                title="Cerrar"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            
+            <div style={{ padding: 24 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+                <div>
+                  <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "1px" }}>Folio</span>
+                  <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "var(--primary-hover)" }}>{seleccionada.folio}</div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <span className={`badge-estado badge-${seleccionada.estado.toLowerCase().replace(/ /g, "_")}`} style={{ fontSize: "0.8rem", padding: "6px 12px" }}>
+                    {seleccionada.estado}
+                  </span>
+                </div>
+              </div>
+
+              <div className="row g-4 mb-4">
+                <div className="col-6">
+                  <div style={{ display: "flex", gap: 10 }}>
+                    <Calendar size={18} color="var(--text-soft)" style={{ marginTop: 2 }} />
+                    <div>
+                      <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", textTransform: "uppercase" }}>Fecha de Registro</div>
+                      <div style={{ fontSize: "0.9rem", color: "var(--text-strong)" }}>{fecha(seleccionada.fecha_hora)}</div>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-6">
+                  <div style={{ display: "flex", gap: 10 }}>
+                    <Tag size={18} color="var(--text-soft)" style={{ marginTop: 2 }} />
+                    <div>
+                      <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", textTransform: "uppercase" }}>Tipo</div>
+                      <div style={{ fontSize: "0.9rem", color: "var(--text-strong)", textTransform: "capitalize" }}>{seleccionada.tipo}</div>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-12">
+                  <div style={{ display: "flex", gap: 10 }}>
+                    <User size={18} color="var(--text-soft)" style={{ marginTop: 2 }} />
+                    <div>
+                      <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", textTransform: "uppercase" }}>Remitente</div>
+                      <div style={{ fontSize: "0.9rem", color: "var(--text-strong)" }}>{seleccionada.remitente || "N/A"}</div>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-12">
+                  <div style={{ display: "flex", gap: 10 }}>
+                    <MapPin size={18} color="var(--text-soft)" style={{ marginTop: 2 }} />
+                    <div>
+                      <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", textTransform: "uppercase" }}>Destinatario</div>
+                      <div style={{ fontSize: "0.9rem", color: "var(--text-strong)" }}>{seleccionada.destinatario || "N/A"}</div>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-12">
+                  <div style={{ background: "rgba(0,0,0,0.2)", padding: 16, borderRadius: 8, border: "1px solid rgba(197, 160, 89, 0.1)" }}>
+                    <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", textTransform: "uppercase", marginBottom: 4 }}>Asunto</div>
+                    <div style={{ fontSize: "0.95rem", color: "var(--text-strong)", lineHeight: 1.5 }}>{seleccionada.asunto}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </GlassCard>
+        </div>
+      )}
     </div>
   );
 }

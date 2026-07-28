@@ -52,9 +52,17 @@ async function buscar(filtros, usuario) {
     i++;
   }
 
-  // HU-18: el rol UA/AA solo ve su propia correspondencia
+  // HU-18 + HU-23: el rol UA/AA solo ve la correspondencia DIRIGIDA A SU ÁREA.
+  // El destinatario se guarda como el nombre del área (viene del catálogo),
+  // así que comparamos contra el nombre del área asignada al usuario. La
+  // subconsulta resuelve el nombre del área a partir del id del usuario, de
+  // modo que el filtro es por área y no por quién capturó el documento.
   if (usuario.rol === "personal_uaaa") {
-    condiciones.push(`creado_por = $${i++}`);
+    condiciones.push(
+      `destinatario = (SELECT a.nombre FROM areas a
+                       JOIN usuarios u ON u.area_id = a.id
+                       WHERE u.id = $${i++})`
+    );
     valores.push(usuario.id);
   }
 

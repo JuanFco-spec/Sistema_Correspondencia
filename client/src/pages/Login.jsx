@@ -1,15 +1,18 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { api, guardarSesion } from "../services/api";
+import { api } from "../services/api";
+import { useAuth } from "../context/AuthContext";
+import toast from "react-hot-toast";
 import GlassCard from "../components/GlassCard";
 import { User, Lock, LogIn, Fingerprint, ShieldCheck, ChevronRight } from "lucide-react";
 
 export default function Login() {
   const [usuario, setUsuario] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
   const [focused, setFocused] = useState(null);
+  
+  const { login } = useAuth();
   
   // Animación suave de entrada
   const [mounted, setMounted] = useState(false);
@@ -19,15 +22,15 @@ export default function Login() {
 
   const entrar = async (e) => {
     e.preventDefault();
-    setError("");
     setCargando(true);
     try {
       const data = await api.post("/auth/login", { usuario, password });
-      guardarSesion(data.token, data.usuario);
+      login(data.token, data.usuario);
+      toast.success("¡Bienvenido de nuevo!");
       // Efecto de transición
       setTimeout(() => navigate("/"), 400);
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message || "Error al iniciar sesión");
       setCargando(false);
     }
   };
@@ -73,21 +76,6 @@ export default function Login() {
               Ingresa tus credenciales para acceder a la plataforma.
             </p>
           </div>
-
-          {error && (
-            <div style={{ 
-              background: "rgba(255, 92, 92, 0.1)", 
-              borderLeft: "3px solid #ff5c5c", 
-              padding: "12px 16px", 
-              borderRadius: "0 8px 8px 0", 
-              color: "#ff5c5c", 
-              fontSize: "0.85rem", 
-              marginBottom: 24,
-              animation: "shake 0.4s ease-in-out" 
-            }}>
-              {error}
-            </div>
-          )}
 
           <form onSubmit={entrar} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             <div>

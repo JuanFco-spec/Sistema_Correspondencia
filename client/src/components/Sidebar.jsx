@@ -1,5 +1,5 @@
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
-import { obtenerUsuario } from "../services/api";
+import { useAuth } from "../context/AuthContext";
 import { 
   LogOut, 
   User, 
@@ -15,13 +15,12 @@ import {
 } from "lucide-react";
 
 export default function Sidebar() {
-  const usuario = obtenerUsuario();
+  const { usuario, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const salir = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("usuario");
+    logout();
     navigate("/login");
   };
 

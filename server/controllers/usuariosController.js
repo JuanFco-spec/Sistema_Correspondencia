@@ -1,8 +1,7 @@
 // CONTROLADOR — Usuarios (HU-16)
-// Lógica de negocio (validaciones, cifrado, correo). El SQL vive en usuarioModel.
+// Lógica de negocio (validaciones, cifrado). El SQL vive en usuarioModel.
 const bcrypt = require("bcryptjs");
 const usuarioModel = require("../models/usuarioModel");
-const { enviarCorreo } = require("../config/mailer");
 
 const ROLES_VALIDOS = ["administrador", "encargado", "personal_uc", "personal_uaaa"];
 
@@ -15,7 +14,7 @@ function normalizarUsuario(texto) {
 }
 
 async function crearUsuario(req, res) {
-  let { nombre, apellido, correo, telefono, usuario, password, rol } = req.body;
+  let { nombre, apellido, correo, telefono, usuario, password, rol, area_id } = req.body;
 
   if (!nombre || !apellido || !correo || !usuario || !password || !rol) {
     return res.status(400).json({ ok: false, error: "Faltan campos obligatorios" });
@@ -23,6 +22,13 @@ async function crearUsuario(req, res) {
   if (!ROLES_VALIDOS.includes(rol)) {
     return res.status(400).json({ ok: false, error: "Rol no valido" });
   }
+  // HU-23: el Personal de UA/AA debe estar ligado a un área para poder ver
+  // luego solo la correspondencia dirigida a esa área. Para los demás roles
+  // el área es irrelevante y se guarda como null.
+  if (rol === "personal_uaaa" && !area_id) {
+    return res.status(400).json({ ok: false, error: "El Personal de UA/AA requiere un área asignada" });
+  }
+  if (rol !== "personal_uaaa") area_id = null;
 
   usuario = normalizarUsuario(usuario);
 
@@ -33,19 +39,8 @@ async function crearUsuario(req, res) {
 
     const passwordHash = await bcrypt.hash(password, 10);
     const nuevo = await usuarioModel.crear({
-      nombre, apellido, correo, telefono, usuario, passwordHash, rol,
+      nombre, apellido, correo, telefono, usuario, passwordHash, rol, area_id,
     });
-
-    // Correo de confirmacion (si hay config de correo)
-    try {
-      await enviarCorreo(
-        correo,
-        "Alta en el Sistema de Correspondencia",
-        `Hola ${nombre}, tu usuario "${usuario}" fue creado con el rol ${rol}.`
-      );
-    } catch (e) {
-      console.log("No se pudo enviar el correo:", e.message);
-    }
 
     res.status(201).json({ ok: true, data: nuevo });
   } catch (e) {

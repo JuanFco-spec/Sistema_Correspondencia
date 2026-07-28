@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     password     VARCHAR(255) NOT NULL,          -- hash bcrypt
     rol          VARCHAR(30) NOT NULL CHECK (rol IN
                  ('administrador','encargado','personal_uc','personal_uaaa')),
+    area_id      INT,                            -- HU-23: área asignada (solo para Personal de UA/AA); la FK se agrega abajo
     creado_en    TIMESTAMP DEFAULT NOW()
 );
 
@@ -25,6 +26,20 @@ CREATE TABLE IF NOT EXISTS areas (
     persona_asignada VARCHAR(120),
     activo           BOOLEAN DEFAULT TRUE
 );
+
+-- HU-23: enlaza al usuario UA/AA con su área. La llave foránea se agrega aquí
+-- (y no dentro de la tabla usuarios) porque la tabla areas se crea después.
+-- Se usa un bloque DO para que sea idempotente: no falla si ya existe.
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.table_constraints
+    WHERE constraint_name = 'fk_usuarios_area'
+  ) THEN
+    ALTER TABLE usuarios
+      ADD CONSTRAINT fk_usuarios_area FOREIGN KEY (area_id) REFERENCES areas(id);
+  END IF;
+END $$;
 
 -- Historia 5 (HU-17): Catálogo de destinatarios externos frecuentes
 CREATE TABLE IF NOT EXISTS destinatarios (
@@ -78,5 +93,14 @@ CREATE TABLE IF NOT EXISTS rechazos (
 -- ============================================================
 INSERT INTO areas (nombre, persona_asignada) VALUES
     ('Dirección General', 'Por asignar'),
-    ('Unidad de Correspondencia', 'Por asignar')
+    ('Unidad de Correspondencia', 'Por asignar'),
+    ('Recursos Humanos', 'Laura García')
 ON CONFLICT DO NOTHING;
+
+-- ============================================================
+-- MIGRACIÓN para bases de datos que YA existían (sin la columna area_id):
+-- ejecuta estas dos líneas una sola vez sobre tu base actual.
+--   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS area_id INT;
+--   ALTER TABLE usuarios ADD CONSTRAINT fk_usuarios_area
+--       FOREIGN KEY (area_id) REFERENCES areas(id);
+-- ============================================================

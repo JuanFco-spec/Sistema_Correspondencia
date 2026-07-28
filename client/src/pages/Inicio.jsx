@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, obtenerUsuario } from "../services/api";
+import { api } from "../services/api";
+import { useAuth } from "../context/AuthContext";
+import toast from "react-hot-toast";
 import GlassCard from "../components/GlassCard";
 import { 
   Inbox, 
@@ -9,24 +11,32 @@ import {
   Search, 
   FileText, 
   LayoutDashboard,
-  Activity
+  Activity,
+  AlertCircle
 } from "lucide-react";
 
 export default function Inicio() {
-  const usuario = obtenerUsuario();
+  const { usuario } = useAuth();
   const [conteo, setConteo] = useState({ entrada: 0, salida: 0, confidencial: 0 });
   const [recientes, setRecientes] = useState([]);
+  const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
-    api.get("/correspondencia").then((data) => {
-      setConteo({
-        entrada: data.filter((c) => c.tipo === "entrada" && !c.confidencial).length,
-        salida: data.filter((c) => c.tipo === "salida").length,
-        confidencial: data.filter((c) => c.confidencial).length,
+    api.get("/correspondencia")
+      .then((data) => {
+        setConteo({
+          entrada: data.filter((c) => c.tipo === "entrada" && !c.confidencial).length,
+          salida: data.filter((c) => c.tipo === "salida").length,
+          confidencial: data.filter((c) => c.confidencial).length,
+        });
+        setRecientes(data.slice(0, 5));
+      })
+      .catch((err) => {
+        toast.error(err.message || "No se pudo cargar la correspondencia reciente.");
+      })
+      .finally(() => {
+        setCargando(false);
       });
-      // Tomar los 5 más recientes
-      setRecientes(data.slice(0, 5));
-    }).catch(() => {});
   }, []);
 
   const accesos = [
@@ -53,7 +63,11 @@ export default function Inicio() {
               <Inbox size={26} />
             </div>
             <div>
-              <div style={{ fontSize: "1.6rem", fontWeight: 700, lineHeight: 1 }}>{conteo.entrada}</div>
+              {cargando ? (
+                <div style={{ width: "40px", height: "30px", background: "rgba(255,255,255,0.1)", borderRadius: "4px", animation: "pulse 1.5s infinite" }} />
+              ) : (
+                <div style={{ fontSize: "1.6rem", fontWeight: 700, lineHeight: 1 }}>{conteo.entrada}</div>
+              )}
               <div style={{ fontSize: "0.75rem", color: "var(--text-soft)", textTransform: "uppercase", letterSpacing: "1px", marginTop: 6 }}>Entradas Totales</div>
             </div>
           </GlassCard>
@@ -64,7 +78,11 @@ export default function Inicio() {
               <Send size={26} />
             </div>
             <div>
-              <div style={{ fontSize: "1.6rem", fontWeight: 700, lineHeight: 1 }}>{conteo.salida}</div>
+              {cargando ? (
+                <div style={{ width: "40px", height: "30px", background: "rgba(255,255,255,0.1)", borderRadius: "4px", animation: "pulse 1.5s infinite" }} />
+              ) : (
+                <div style={{ fontSize: "1.6rem", fontWeight: 700, lineHeight: 1 }}>{conteo.salida}</div>
+              )}
               <div style={{ fontSize: "0.75rem", color: "var(--text-soft)", textTransform: "uppercase", letterSpacing: "1px", marginTop: 6 }}>Salidas Totales</div>
             </div>
           </GlassCard>
@@ -75,7 +93,11 @@ export default function Inicio() {
               <Lock size={26} />
             </div>
             <div>
-              <div style={{ fontSize: "1.6rem", fontWeight: 700, lineHeight: 1 }}>{conteo.confidencial}</div>
+              {cargando ? (
+                <div style={{ width: "40px", height: "30px", background: "rgba(255,255,255,0.1)", borderRadius: "4px", animation: "pulse 1.5s infinite" }} />
+              ) : (
+                <div style={{ fontSize: "1.6rem", fontWeight: 700, lineHeight: 1 }}>{conteo.confidencial}</div>
+              )}
               <div style={{ fontSize: "0.75rem", color: "var(--text-soft)", textTransform: "uppercase", letterSpacing: "1px", marginTop: 6 }}>Confidenciales</div>
             </div>
           </GlassCard>
@@ -89,9 +111,21 @@ export default function Inicio() {
               <Activity size={20} color="var(--primary-color)" />
               <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600, letterSpacing: "1px" }}>ACTIVIDAD RECIENTE</h3>
             </div>
-            {recientes.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "40px", color: "var(--text-muted)" }}>
-                No hay correspondencia registrada recientemente.
+            {cargando ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px", padding: "10px" }}>
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} style={{ height: "40px", background: "rgba(255,255,255,0.05)", borderRadius: "8px", animation: "pulse 1.5s infinite" }} />
+                ))}
+              </div>
+            ) : recientes.length === 0 ? (
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 20px", color: "var(--text-muted)" }}>
+                <div style={{ background: "rgba(255,255,255,0.03)", padding: "20px", borderRadius: "50%", marginBottom: "16px" }}>
+                  <AlertCircle size={48} color="rgba(255,255,255,0.2)" />
+                </div>
+                <h4 style={{ margin: "0 0 8px 0", color: "var(--text-soft)" }}>Sin actividad reciente</h4>
+                <p style={{ margin: 0, fontSize: "0.85rem", textAlign: "center", maxWidth: "250px" }}>
+                  No hay correspondencia registrada recientemente en el sistema.
+                </p>
               </div>
             ) : (
               <div className="glass-table-container">
@@ -107,8 +141,13 @@ export default function Inicio() {
                   <tbody>
                     {recientes.map((c) => (
                       <tr key={c.id}>
-                        <td style={{ fontWeight: 600 }}>{c.folio}</td>
-                        <td>{c.tipo.toUpperCase()}</td>
+                        <td style={{ fontWeight: 600, color: "var(--primary-color)" }}>{c.folio}</td>
+                        <td>
+                          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                            {c.tipo === "entrada" ? <Inbox size={14} /> : <Send size={14} />}
+                            {c.tipo.toUpperCase()}
+                          </div>
+                        </td>
                         <td style={{ maxWidth: 200, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.asunto}</td>
                         <td><span className={`badge-estado badge-${c.estado.toLowerCase().replace(/ /g, "_")}`}>{c.estado}</span></td>
                       </tr>
@@ -119,6 +158,14 @@ export default function Inicio() {
             )}
           </GlassCard>
         </div>
+
+        <style>{`
+          @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 0.2; }
+            100% { opacity: 0.6; }
+          }
+        `}</style>
 
         <div className="col-12 col-lg-5">
           <GlassCard style={{ height: '100%' }}>

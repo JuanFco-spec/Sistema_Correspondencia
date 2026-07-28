@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { api } from "../services/api";
 import GlassCard from "../components/GlassCard";
-import { Users, UserPlus, Mail, Phone, Lock, UserCheck, Shield, CheckCircle, AlertTriangle, Key } from "lucide-react";
+import { Users, UserPlus, Mail, Phone, Lock, UserCheck, Shield, CheckCircle, AlertTriangle, Key, Building2 } from "lucide-react";
 
 const ROLES = [
   { valor: "administrador", texto: "Administrador del Sistema" },
@@ -12,14 +12,18 @@ const ROLES = [
 
 export default function Usuarios() {
   const [form, setForm] = useState({
-    nombre: "", apellido: "", correo: "", telefono: "", usuario: "", password: "", rol: "personal_uc",
+    nombre: "", apellido: "", correo: "", telefono: "", usuario: "", password: "", rol: "personal_uc", area_id: "",
   });
   const [lista, setLista] = useState([]);
+  const [areas, setAreas] = useState([]);   // HU-23: catálogo de áreas para asignar a UA/AA
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
 
   const cargar = () => api.get("/usuarios").then(setLista).catch((e) => setError(e.message));
-  useEffect(() => { cargar(); }, []);
+  useEffect(() => {
+    cargar();
+    api.get("/catalogos/areas").then(setAreas).catch(() => {});
+  }, []);
 
   const cambiar = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -27,9 +31,11 @@ export default function Usuarios() {
     e.preventDefault();
     setError(""); setMsg("");
     try {
-      const data = await api.post("/usuarios", form);
+      // Solo mandamos area_id cuando el rol es UA/AA; para los demás va como null.
+      const payload = { ...form, area_id: form.rol === "personal_uaaa" ? form.area_id || null : null };
+      const data = await api.post("/usuarios", payload);
       setMsg("Usuario creado exitosamente: " + data.usuario);
-      setForm({ nombre: "", apellido: "", correo: "", telefono: "", usuario: "", password: "", rol: "personal_uc" });
+      setForm({ nombre: "", apellido: "", correo: "", telefono: "", usuario: "", password: "", rol: "personal_uc", area_id: "" });
       cargar();
     } catch (err) { setError(err.message); }
   };
@@ -110,6 +116,22 @@ export default function Usuarios() {
               </div>
             </div>
 
+            {/* HU-23: Área asignada — solo aplica al Personal de UA/AA.
+                Al ligarlo a un área, ese usuario verá luego únicamente la
+                correspondencia dirigida a esa área. */}
+            {form.rol === "personal_uaaa" && (
+              <div className="col-12">
+                <label className="glass-label">Área asignada *</label>
+                <div style={{ position: "relative" }}>
+                  <select className="glass-input glass-select" name="area_id" value={form.area_id} onChange={cambiar} required style={{ paddingLeft: 38 }}>
+                    <option value="">Selecciona un área…</option>
+                    {areas.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
+                  </select>
+                  <Building2 size={16} style={{ position: "absolute", left: 14, top: 12, color: "var(--text-muted)" }} />
+                </div>
+              </div>
+            )}
+
             <div className="col-12" style={{ marginTop: 24 }}>
               <button className="glass-btn glass-btn-primary" type="submit" style={{ width: "100%", padding: "12px 0" }}>
                 <Key size={18} /> Crear Cuenta
@@ -167,6 +189,11 @@ export default function Usuarios() {
                       }}>
                         {u.rol.replace("_", " ")}
                       </span>
+                      {u.area_nombre && (
+                        <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginTop: 4, display: "flex", alignItems: "center", gap: 4 }}>
+                          <Building2 size={12} /> {u.area_nombre}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))}

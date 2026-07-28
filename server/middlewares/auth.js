@@ -15,7 +15,7 @@ function verificarToken(req, res, next) {
     req.usuario = datos; // { id, usuario, rol }
     next();
   } catch (e) {
-    return res.status(401).json({ ok: false, error: "Token invalido o expirado" });
+    return res.status(401).json({ ok: false, error: "El inicio de sesión expiró" });
   }
 }
 
